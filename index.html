@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliment.io | Modern Affirmations</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* * DESIGN SYSTEM & TOKENS 
+         */
+        :root {
+            --bg-color: #F8F9FA;
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --accent: #D1FAE5;
+            --white: #FFFFFF;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* * BASE STYLES & RESET 
+         */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            /* Animated Gradient Background */
+            background: linear-gradient(-45deg, #f8f9fa, #eef2ff, #f0fdf4, #f8f9fa);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Texture Overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(#6366f111 1px, transparent 0);
+            background-size: 24px 24px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+        }
+
+        /* * LAYOUT 
+         */
+        .app-container {
+            width: 100%;
+            max-width: 580px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 2.5rem;
+            border-radius: 32px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.25rem;
+            letter-spacing: -0.04em;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9375rem;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+
+        /* * FILTERS 
+         */
+        .filter-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            padding: 0.5rem 1.25rem;
+            border-radius: 100px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-muted);
+        }
+
+        .filter-chip:hover {
+            background: var(--white);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* * COMPLIMENT DISPLAY 
+         */
+        .display-area {
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            position: relative;
+        }
+
+        .compliment-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .compliment-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .category-tag {
+            display: inline-block;
+            margin-top: 1.25rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: var(--accent);
+            color: #065F46;
+            padding: 0.35rem 1rem;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* * ACTIONS 
+         */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 56px;
+            gap: 1rem;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 56px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            font-size: 1.125rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-main);
+            border: 1px solid rgba(226, 232, 240, 1);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--white);
+            transform: translateY(-2px);
+        }
+
+        /* * HISTORY 
+         */
+        .history {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        .history h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .history-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .history-item {
+            font-size: 0.875rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            color: var(--text-muted);
+            border: 1px solid rgba(226, 232, 240, 0.3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* * TOAST 
+         */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-main);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .loader {
+            width: 24px; height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%; border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .is-loading .loader { display: block; }
+        .is-loading .btn-text { display: none; }
+
+        @media (max-width: 480px) {
+            .app-container { padding: 1.5rem; }
+            header h1 { font-size: 1.75rem; }
+            .display-area { padding: 1.5rem; min-height: 160px; }
+            .compliment-text { font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="app-container" aria-labelledby="app-title">
+        <header>
+            <h1 id="app-title">Compliment.io</h1>
+            <p>Elevate your day with a scientifically curated boost of positivity.</p>
+        </header>
+
+        <section class="filter-section" aria-label="Category Filters">
+            <span class="filter-label">Current Vibe</span>
+            <div class="filter-group" id="filter-container" role="radiogroup">
+                <button class="filter-chip active" data-category="all" role="radio" aria-checked="true">Everything</button>
+                <button class="filter-chip" data-category="professional" role="radio" aria-checked="false">Career</button>
+                <button class="filter-chip" data-category="personal" role="radio" aria-checked="false">Character</button>
+                <button class="filter-chip" data-category="funny" role="radio" aria-checked="false">Whimsical</button>
+            </div>
+        </section>
+
+        <section class="display-area" aria-live="polite">
+            <div id="compliment-display" class="compliment-text">
+                Your daily dose of sunshine is ready...
+            </div>
+            <div id="category-badge"></div>
+        </section>
+
+        <div class="actions">
+            <button id="generate-btn" class="btn btn-primary" aria-label="Generate new compliment">
+                <span class="btn-text">Generate Spark</span>
+                <div class="loader"></div>
+            </button>
+            <button id="copy-btn" class="btn btn-secondary" title="Copy to clipboard" aria-label="Copy compliment">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+            </button>
+        </div>
+
+        <section class="history" aria-label="Recent Affirmations">
+            <h3>Recent Radiance</h3>
+            <ul class="history-list" id="history-list"></ul>
+        </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+    <script>
+        /**
+         * 100 UNIQUE COMPLIMENTS DATABASE
+         */
+        const COMPLIMENTS_DB = [
+            // PROFESSIONAL (34)
+            { text: "Your work ethic is literally the stuff of legends.", category: "professional" },
+            { text: "Your problem-solving skills are like a master key for complex issues.", category: "professional" },
+            { text: "You don't just meet expectations; you redefine them.", category: "professional" },
+            { text: "The way you articulate ideas makes the complex feel simple.", category: "professional" },
+            { text: "Your leadership style creates a safe space for everyone to thrive.", category: "professional" },
+            { text: "You have a rare ability to stay calm when the server goes down.", category: "professional" },
+            { text: "Your pull requests are a joy to review—truly clean code.", category: "professional" },
+            { text: "You’re the type of colleague that makes 'Mondays' feel like 'Fridays'.", category: "professional" },
+            { text: "Your attention to detail is your superpower.", category: "professional" },
+            { text: "You bring a unique perspective that the team would be lost without.", category: "professional" },
+            { text: "Your documentation is so clear, it's basically poetry.", category: "professional" },
+            { text: "You possess a high 'Figure-It-Out' quotient.", category: "professional" },
+            { text: "Your curiosity is the engine that drives our team's innovation.", category: "professional" },
+            { text: "You have an incredible knack for seeing around corners.", category: "professional" },
+            { text: "Your feedback is always constructive, kind, and perfectly timed.", category: "professional" },
+            { text: "The team’s morale noticeably spikes when you walk into the room.", category: "professional" },
+            { text: "You're a high-impact player with a low-ego attitude.", category: "professional" },
+            { text: "Your ability to prioritize is a masterclass in efficiency.", category: "professional" },
+            { text: "You treat every project with the craftsmanship it deserves.", category: "professional" },
+            { text: "Your reliability is the foundation this department is built on.", category: "professional" },
+            { text: "You are the human equivalent of a '100% test coverage' report.", category: "professional" },
+            { text: "Your design intuition is lightyears ahead of the curve.", category: "professional" },
+            { text: "You make hard work look effortless.", category: "professional" },
+            { text: "The way you mentor others is a testament to your character.", category: "professional" },
+            { text: "You are an absolute asset to any organization.", category: "professional" },
+            { text: "Your presentation skills are genuinely captivating.", category: "professional" },
+            { text: "You turn obstacles into stepping stones with ease.", category: "professional" },
+            { text: "Your enthusiasm is contagious in the best way possible.", category: "professional" },
+            { text: "You have the precision of a surgeon and the heart of an artist.", category: "professional" },
+            { text: "Your strategic thinking is unparalleled.", category: "professional" },
+            { text: "You manage to be professional without ever losing your spark.", category: "professional" },
+            { text: "You’re a force of nature in a brainstorming session.", category: "professional" },
+            { text: "The world needs more thinkers like you.", category: "professional" },
+            { text: "You’re the MVP of every project you touch.", category: "professional" },
+
+            // PERSONAL (33)
+            { text: "You have a heart that beats for the happiness of others.", category: "personal" },
+            { text: "Your kindness is a gift that keeps on giving.", category: "personal" },
+            { text: "You listen with your whole soul, not just your ears.", category: "personal" },
+            { text: "The world is significantly better because you’re in it.", category: "personal" },
+            { text: "Your resilience is a lighthouse in a storm.", category: "personal" },
+            { text: "You have a natural elegance that comes from within.", category: "personal" },
+            { text: "You’re the person people think of when they hear the word 'trustworthy'.", category: "personal" },
+            { text: "Your optimism is a superpower.", category: "personal" },
+            { text: "You make even the most ordinary moments feel special.", category: "personal" },
+            { text: "Your laugh is my favorite soundtrack.", category: "personal" },
+            { text: "You are brave even when you don't feel like it.", category: "personal" },
+            { text: "Your vulnerability is actually your greatest strength.", category: "personal" },
+            { text: "You have an impeccable sense of timing and empathy.", category: "personal" },
+            { text: "You're a rare 'five-star' human being.", category: "personal" },
+            { text: "Your inner peace is palpable and calming.", category: "personal" },
+            { text: "You possess a quiet confidence that inspires everyone.", category: "personal" },
+            { text: "Your friendship is the gold standard.", category: "personal" },
+            { text: "You’re the human embodiment of a cozy blanket.", category: "personal" },
+            { text: "Your perspective is a treasure map to better thinking.", category: "personal" },
+            { text: "You always find the silver lining in every cloud.", category: "personal" },
+            { text: "Your presence is a present.", category: "personal" },
+            { text: "You have a beautiful way of seeing the world.", category: "personal" },
+            { text: "You are enough, exactly as you are today.", category: "personal" },
+            { text: "Your integrity is unshakable.", category: "personal" },
+            { text: "You bring out a version of me that I really like.", category: "personal" },
+            { text: "You are a master of meaningful connections.", category: "personal" },
+            { text: "Your energy is pure sunshine.", category: "personal" },
+            { text: "You're a constant reminder of the good in people.", category: "personal" },
+            { text: "You handle every situation with remarkable poise.", category: "personal" },
+            { text: "You're the person everyone hopes will show up at the party.", category: "personal" },
+            { text: "Your curiosity about life is beautiful.", category: "personal" },
+            { text: "You are incredibly easy to talk to.", category: "personal" },
+            { text: "You are loved more than you know.", category: "personal" },
+
+            // FUNNY / UNIQUE (33)
+            { text: "If you were a vegetable, you’d be a 'cute-cumber'.", category: "funny" },
+            { text: "Your brain is so high-performance it should come with a cooling fan.", category: "funny" },
+            { text: "You’re cooler than the other side of the pillow.", category: "funny" },
+            { text: "You’re the 'hot fix' for all the world's 'bugs'.", category: "funny" },
+            { text: "I bet you’re the reason they invented the 'thumbs up' emoji.", category: "funny" },
+            { text: "If you were a font, you’d be Helvetica—classic and perfect everywhere.", category: "funny" },
+            { text: "You’re more fun than a ball pit full of puppies.", category: "funny" },
+            { text: "You have the kind of confidence I usually only have after three coffees.", category: "funny" },
+            { text: "If beauty were time, you’d be an eternity.", category: "funny" },
+            { text: "You're like the 'skip intro' button on Netflix—pure joy.", category: "funny" },
+            { text: "I bet you’re the person who knows exactly where the tape starts on a roll.", category: "funny" },
+            { text: "You’re more impressive than a successful first-try IKEA assembly.", category: "funny" },
+            { text: "You have better taste in everything than anyone I know.", category: "funny" },
+            { text: "You’re the human equivalent of getting all your groceries in one trip.", category: "funny" },
+            { text: "If you were a dog, you’d definitely be a Golden Retriever.", category: "funny" },
+            { text: "I’d trust you with my browser history.", category: "funny" },
+            { text: "You’re as rare as a working printer on the first attempt.", category: "funny" },
+            { text: "You’re the CSS that makes my life responsive.", category: "funny" },
+            { text: "I bet you never have to flip the USB plug three times to get it in.", category: "funny" },
+            { text: "You’re smarter than a Google search result.", category: "funny" },
+            { text: "You're the only person I'd share my fries with.", category: "funny" },
+            { text: "You have a great 'radio voice' but for your whole personality.", category: "funny" },
+            { text: "You’re like a high-speed Wi-Fi signal in a concrete basement.", category: "funny" },
+            { text: "If life were a video game, you’d have the highest XP.", category: "funny" },
+            { text: "You’re the secret sauce in the recipe of life.", category: "funny" },
+            { text: "I bet you look great in a hat. Any hat.", category: "funny" },
+            { text: "You’re more magical than a double rainbow.", category: "funny" },
+            { text: "You're a 'limited edition' kind of person.", category: "funny" },
+            { text: "You have the aura of someone who always has a spare charger.", category: "funny" },
+            { text: "You make 'adulting' look like a walk in the park.", category: "funny" },
+            { text: "You're like a song that makes everyone want to dance.", category: "funny" },
+            { text: "If you were a flavor, you’d be 'Salted Caramel'—the perfect mix.", category: "funny" },
+            { text: "You are the 'dark mode' to my late-night coding sessions.", category: "funny" },
+            { text: "You’re so cool, ice cubes are jealous.", category: "funny" }
+        ];
+
+        /**
+         * APP MODULE
+         */
+        const ComplimentApp = (() => {
+            const state = {
+                currentCategory: 'all',
+                history: JSON.parse(localStorage.getItem('compliment_history')) || [],
+                isGenerating: false,
+                currentCompliment: null
+            };
+
+            const dom = {
+                generateBtn: document.getElementById('generate-btn'),
+                copyBtn: document.getElementById('copy-btn'),
+                display: document.getElementById('compliment-display'),
+                badge: document.getElementById('category-badge'),
+                historyList: document.getElementById('history-list'),
+                filters: document.querySelectorAll('.filter-chip'),
+                toast: document.getElementById('toast')
+            };
+
+            const updateHistory = (compliment) => {
+                const newHistory = [compliment.text, ...state.history.filter(t => t !== compliment.text)].slice(0, 3);
+                state.history = newHistory;
+                localStorage.setItem('compliment_history', JSON.stringify(newHistory));
+                renderHistory();
+            };
+
+            const renderHistory = () => {
+                dom.historyList.innerHTML = state.history.length 
+                    ? state.history.map(item => `<li class="history-item">${item}</li>`).join('')
+                    : '<li class="history-item" style="border:none; background:none; padding-left:0;">No history yet.</li>';
+            };
+
+            const showToast = (message) => {
+                dom.toast.textContent = message;
+                dom.toast.classList.add('show');
+                setTimeout(() => dom.toast.classList.remove('show'), 2500);
+            };
+
+            const handleGenerate = async () => {
+                if (state.isGenerating) return;
+
+                state.isGenerating = true;
+                dom.generateBtn.classList.add('is-loading');
+                dom.generateBtn.disabled = true;
+                dom.display.classList.remove('visible');
+
+                // Simulate fetch
+                const filtered = state.currentCategory === 'all' 
+                    ? COMPLIMENTS_DB 
+                    : COMPLIMENTS_DB.filter(c => c.category === state.currentCategory);
+                
+                // Prevent showing the exact same one twice in a row if possible
+                let random;
+                do {
+                    random = filtered[Math.floor(Math.random() * filtered.length)];
+                } while (filtered.length > 1 && state.currentCompliment && random.text === state.currentCompliment.text);
+
+                setTimeout(() => {
+                    state.currentCompliment = random;
+                    dom.display.textContent = `"${random.text}"`;
+                    dom.badge.innerHTML = `<span class="category-tag">${random.category}</span>`;
+                    dom.display.classList.add('visible');
+                    
+                    updateHistory(random);
+                    
+                    state.isGenerating = false;
+                    dom.generateBtn.classList.remove('is-loading');
+                    dom.generateBtn.disabled = false;
+                }, 700);
+            };
+
+            const handleCopy = () => {
+                if (!state.currentCompliment) {
+                    showToast("Generate a spark first!");
+                    return;
+                }
+                const text = state.currentCompliment.text;
+                
+                const fallback = (t) => {
+                    const el = document.createElement("textarea");
+                    el.value = t; document.body.appendChild(el); el.select();
+                    document.execCommand('copy'); document.body.removeChild(el);
+                    showToast("Copied to clipboard!");
+                };
+
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard!")).catch(() => fallback(text));
+                } else { fallback(text); }
+            };
+
+            const handleFilter = (e) => {
+                const cat = e.target.dataset.category;
+                if (!cat) return;
+                state.currentCategory = cat;
+                dom.filters.forEach(b => {
+                    const active = b.dataset.category === cat;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-checked', active);
+                });
+            };
+
+            return {
+                init: () => {
+                    dom.generateBtn.addEventListener('click', handleGenerate);
+                    dom.copyBtn.addEventListener('click', handleCopy);
+                    document.getElementById('filter-container').addEventListener('click', handleFilter);
+                    renderHistory();
+                }
+            };
+        })();
+
+        document.addEventListener('DOMContentLoaded', ComplimentApp.init);
+    </script>
+</body>
+</html>
